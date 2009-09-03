@@ -3,6 +3,7 @@
 ;;
 ;; Copyright (C) 2000-2002 Steve Kemp <skx@tardis.ed.ac.uk>
 ;; Copyright (C) 2003, 2005 Peter S Galbraith <psg@debian.org>
+;; Copyright (C) 2008-2009 Ben Voui <intrigeri@boum.org>
 
 ;; This file is not part of GNU Emacs.
 
