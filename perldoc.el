@@ -60,6 +60,9 @@
 ;;  Comments / suggests / feedback welcomed to
 ;;  skx@tardis.ed.ac.uk and intrigeri@boum.org
 
+;;  intrigeri's "upstream" lives in a Git repository:
+;;  git://gaffer.ptitcanardnoir.org/perldoc-el.git
+
 ;;; Code:
 
 (require 'thingatpt)
