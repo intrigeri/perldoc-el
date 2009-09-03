@@ -57,7 +57,8 @@
 ;;      - Apply patch from Kevin Ryde (Closes: #314869)
 
 
-;;  Comments / suggests / feedback welcomed to skx@tardis.ed.ac.uk
+;;  Comments / suggests / feedback welcomed to
+;;  skx@tardis.ed.ac.uk and intrigeri@boum.org
 
 ;;; Code:
 
