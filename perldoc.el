@@ -55,6 +55,14 @@
 ;;
 ;;  1.5 Peter S Galbraith <psg@debian.org>
 ;;      - Apply patch from Kevin Ryde (Closes: #314869)
+;;
+;;  1.6 Ben Voui <intrigeri@boum.org>
+;;      - Complete modules names as well.
+;;      - Allow using several uniquely-named perldoc buffers, thanks to the
+;;        perldoc-unique-buffer custom setting.
+;;
+;;  1.7 Ben Voui <intrigeri@boum.org>
+;;      - A non-nil interactive argument forces the cache to be updated.
 
 
 ;;  Comments / suggests / feedback welcomed to
