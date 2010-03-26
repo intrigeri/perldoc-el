@@ -63,6 +63,9 @@
 ;;
 ;;  1.7 Ben Voui <intrigeri@boum.org>
 ;;      - A non-nil interactive argument forces the cache to be updated.
+;;
+;;  1.8 Ben Voui <intrigeri@boum.org>
+;;      - Avoid saving an incomplete perldoc-modules-alist (Closes: ##575455)
 
 
 ;;  Comments / suggests / feedback welcomed to
@@ -144,29 +147,30 @@ A non-nil argument forces caches to be updated."
 An non-nil argument forces caches to be updated."
   (if (and perldoc-modules-alist (not re-cache))
       perldoc-modules-alist
-    (setq perldoc-modules-alist nil)
-    (let ((tmp-buffer (get-buffer-create " *perldoc*"))
-	  (case-fold-search nil)
-	  (perldoc-inc nil))
-      (set-buffer tmp-buffer)
-      (erase-buffer)
-      (shell-command "perl -e 'print \"@INC\"'" t)
-      (goto-char (point-min))
-      (while (re-search-forward "\\(/[^ ]*\\)" nil t)
-	(let ((libdir (match-string 1)))
-	  (when (not (member libdir perldoc-inc))
-	    (push libdir perldoc-inc))))
-      (dolist (dir perldoc-inc)
-	(let (modules (list))
-	  (when (file-readable-p dir)
+    (setq perldoc-modules-alist
+	  (let ((tmp-buffer (get-buffer-create " *perldoc*"))
+		(case-fold-search nil)
+		(perldoc-inc nil)
+		(tmp-modules-alist nil))
+	    (set-buffer tmp-buffer)
 	    (erase-buffer)
-	    (shell-command (concat "find -L " dir " -name '[A-Z]*.pm'") t)
+	    (shell-command "perl -e 'print \"@INC\"'" t)
 	    (goto-char (point-min))
-	    (while (re-search-forward (concat "^" (regexp-quote dir) "/\\(.*\\).pm$") nil t)
-	      (let ((entry (list (replace-regexp-in-string "/" "::" (match-string 1)))))
-		(when (not (member entry perldoc-modules-alist))
-		  (push entry perldoc-modules-alist)))))))
-      perldoc-modules-alist)))
+	    (while (re-search-forward "\\(/[^ ]*\\)" nil t)
+	      (let ((libdir (match-string 1)))
+		(when (not (member libdir perldoc-inc))
+		  (push libdir perldoc-inc))))
+	    (dolist (dir perldoc-inc)
+	      (let (modules (list))
+		(when (file-readable-p dir)
+		  (erase-buffer)
+		  (shell-command (concat "find -L " dir " -name '[A-Z]*.pm'") t)
+		  (goto-char (point-min))
+		  (while (re-search-forward (concat "^" (regexp-quote dir) "/\\(.*\\).pm$") nil t)
+		    (let ((entry (list (replace-regexp-in-string "/" "::" (match-string 1)))))
+		      (when (not (member entry tmp-modules-alist))
+			(push entry tmp-modules-alist)))))))
+	    tmp-modules-alist))))
 
 (defvar perldoc-all-completions-alist nil
   "Alist holding the list of perl functions and modules.")
