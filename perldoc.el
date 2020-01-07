@@ -111,13 +111,6 @@ It installs `perldoc-perl-hook' in Perl mode hooks."
            (remove-hook 'cperl-mode-hook 'perldoc-perl-hook)
            (remove-hook 'perl-mode-hook 'perldoc-perl-hook)))))
 
-(defcustom perldoc-unique-buffer t
-  "If nil, use uniquely-named buffers, such as *Perldoc Getopt::Long*.
-Else, use a single *Perldoc* buffer."
-  :type 'boolean
-  :group 'perldoc
-  )
-
 (defvar perldoc-functions-alist nil
   "Alist holding the list of perl functions.")
 
@@ -222,14 +215,6 @@ A non-nil interactive argument forces the caches to be updated."
     (perldoc-module string))
    (t
     (message "Nothing to find."))))
-
-(defun perldoc-get-buffer-name (target)
-  "Return the buffer name used to display documentation about TARGET."
-  (or
-   (and (not perldoc-unique-buffer)
-	(stringp target)
-	(concat"*Perldoc " target "*"))
-   "*Perldoc*"))
 
 (defun perldoc-function (function)
  "Show the help text for the given Perl FUNCTION / builtin."
