@@ -249,8 +249,7 @@ A non-nil interactive argument forces the caches to be updated."
 (defun perldoc-at-point ()
   "Call `perldoc' for string at point."
   (interactive)
-  (perldoc (or (thing-at-point 'word)
-               (thing-at-point 'filename))))
+  (perldoc (cperl-word-at-point-hard)))
 
 ;;;###autoload
 (defun perldoc-perl-hook ()
