@@ -208,6 +208,7 @@ If the string is a recognised function then we can call `perldoc-function',
 otherwise we call `perldoc-module'.
 A non-nil interactive argument forces the caches to be updated."
   (interactive (list nil current-prefix-arg))
+  (require 'man)
   (if (or re-cache
 	  (not perldoc-all-completions-alist))
     (perldoc-all-completions-alist t))
@@ -230,55 +231,19 @@ A non-nil interactive argument forces the caches to be updated."
 	(concat"*Perldoc " target "*"))
    "*Perldoc*"))
 
-(defun perldoc-start-process (&rest args)
-  "Call perldoc with ARGS.
-Sets up process sentinals and needed environment to call perldoc."
-  (let ((buffer-name (perldoc-get-buffer-name (car (reverse args)))))
-    (set-buffer (get-buffer-create buffer-name))
-    (kill-all-local-variables)
-    (erase-buffer)
-    (text-mode)
-    (message "Loading documentation ..")
-    (set-process-sentinel
-     (let ((default-directory "/"))
-       (apply 'start-process args))
-     'perldoc-sentinel)))
-
 (defun perldoc-function (function)
  "Show the help text for the given Perl FUNCTION / builtin."
  (interactive (list (completing-read "Perl function: "
                                      (perldoc-functions-alist) nil t)))
- (perldoc-start-process "perldol" (perldoc-get-buffer-name function) "perldoc" "-T" "-f" function))
+ (let ((manual-program "perldoc -f"))
+   (Man-getpage-in-background function)))
 
 (defun perldoc-module (module)
  "Show the help text for the given Perl MODULE."
  (interactive (list (completing-read "Perl module: "
                                      (perldoc-modules-alist) nil t)))
-   (perldoc-start-process "perldol" (perldoc-get-buffer-name module) "perldoc" "-T" module))
-
-(defun perldoc-process-filter (proc string)
-  "Process the results from the catdoc process PROC, inserting STRING."
-  (message "buffer: %s" (process-buffer proc))
-  (set-buffer (process-buffer proc))
-  (insert string))
-
-(defun perldoc-sentinel (proc msg)
-  "Perldoc sentinel for process PROC and MSG describing the change.
-When the catdoc process has finished, switch to its output buffer."
-  (let ((buffer (process-buffer proc)))
-    (when (eq (process-status proc) 'exit)
-      (set-buffer buffer)
-      (goto-char (point-min))
-      (cond
-       ((and (< (count-lines (point-min) (point-max)) 2)
-	     (re-search-forward "No documentation found for .*" nil t))
-	(message (match-string 0))
-	(kill-buffer (get-buffer buffer)))
-       (t
-	(pop-to-buffer buffer)
-	(goto-char (point-min))
-	(let ((Man-args "perldoc"))
-	  (Man-fontify-manpage)))))))
+ (let ((manual-program "perldoc"))
+   (Man-getpage-in-background module)))
 
 ;;;###autoload
 (defun perldoc-at-point ()
