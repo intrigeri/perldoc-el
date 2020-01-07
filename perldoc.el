@@ -28,10 +28,6 @@
 ;;  This package allows the user to view the Perl help for the word(s) at
 ;;  the point.
 ;;
-;;  When this is loaded it adds a hook both `cperl-mode', and `perl-mode',
-;; allowing the perldoc help to be shown for the thing under the point, by
-;; pressing F1.
-;;
 ;;  The code handles functions, builtins, and third party modules.
 
 ;;; Version History
@@ -94,22 +90,6 @@
 (defgroup perldoc nil
   "Show help for Perl functions, builtins, and modules."
   :group  'help)
-
-(defcustom perldoc-define-F1 nil
-  "If non-nil, bind [F1] to `perl-doc-at-point' in perl modes.
-It installs `perldoc-perl-hook' in Perl mode hooks."
-  :type 'boolean
-  :group 'perldoc
-  :require 'perldoc
-  :set (lambda (symbol value)
-         (set-default symbol value)
-         (cond
-          (value
-           (add-hook 'cperl-mode-hook 'perldoc-perl-hook)
-           (add-hook 'perl-mode-hook 'perldoc-perl-hook))
-          (t
-           (remove-hook 'cperl-mode-hook 'perldoc-perl-hook)
-           (remove-hook 'perl-mode-hook 'perldoc-perl-hook)))))
 
 (defvar perldoc-functions-alist nil
   "Alist holding the list of perl functions.")
@@ -235,11 +215,6 @@ A non-nil interactive argument forces the caches to be updated."
   "Call `perldoc' for string at point."
   (interactive)
   (perldoc (cperl-word-at-point-hard)))
-
-;;;###autoload
-(defun perldoc-perl-hook ()
-  "A hook which binds F1 to `perldoc-at-point'."
-  (local-set-key [f1] 'perldoc-at-point))
 
 (provide 'perldoc)
 ;;; perldoc.el ends here
